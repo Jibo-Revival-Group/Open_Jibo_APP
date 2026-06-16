@@ -18,8 +18,9 @@
       "package": "com.jiborevival.app",
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
-        "foregroundImage": "./src/assets/media/avatar_big_01.png",
-        "backgroundColor": "#eff0f2"
+        "foregroundImage": "./src/assets/media/ic_launcher_foreground.png",
+        "monochromeImage": "./src/assets/media/ic_launcher_monochrome.png",
+        "backgroundColor": "#FFFFFF"
       }
     },
     "plugins": [

@@ -22,14 +22,43 @@ npm install
 
 ## Configuration
 
-Create a `.env` file at the project root before starting:
+Create a `.env` file at the project root before local development:
 
 ```sh
-EXPO_PUBLIC_OPENJIBO_SERVER_URL=http://192.168.1.X:24605
+EXPO_PUBLIC_OPENJIBO_SERVER_URL=https://your-openjibo-server.example
 ```
-please use a ngrok (or similar) tunnel, bc the app will NOT connect to an ip
 
-Replace the IP with the address of the machine running the OpenJibo local server. If this variable is absent or the server is unreachable at setup time, the app falls back to the static token `JiboLivesSo`.
+Use a public HTTPS URL (ngrok, Cloudflare tunnel, or your own domain). The app cannot reach bare IPs or hostnames without a scheme — `fetch` requires `https://...`. `src/config.ts` auto-prepends `https://` if you omit the scheme, but always prefer the full URL.
+
+For iOS native builds, set your Apple Developer Team in Xcode (**Signing & Capabilities**) or add `"appleTeamId": "YOUR_TEAM_ID"` to `app.json` before running `expo prebuild`.
+
+If this variable is absent or the server is unreachable at setup time, the app falls back to the static token `JiboLivesSo`.
+
+### EAS production builds
+
+The local `.env` file is **not** uploaded to EAS (it is gitignored). For cloud builds you must set the same variable in Expo:
+
+```sh
+eas login
+eas env:create --name EXPO_PUBLIC_OPENJIBO_SERVER_URL \
+  --value https://your-openjibo-server.example \
+  --environment production \
+  --visibility plaintext
+```
+
+Verify it is present before rebuilding:
+
+```sh
+eas env:list --environment production
+
+# iOS (TestFlight / App Store)
+eas build --platform ios --profile production
+
+# Android (APK/AAB internal or Play Store)
+eas build --platform android --profile production
+```
+
+`EXPO_PUBLIC_*` values are baked into the JS bundle at build time — changing the server URL requires a new build, not just reinstalling the same binary (`.ipa` or `.apk`/`.aab`).
 
 ## Start With Expo Go
 
@@ -39,7 +68,7 @@ Expo Go is the default development path for UI work, layout, QR rendering, and g
 npm start
 ```
 
-Scan the QR code with Expo Go. If you want the iOS Simulator, start Expo first then press `i`. If Xcode has a stale simulator, open Simulator manually and pick an iPhone device before pressing `i`.
+Scan the QR code with Expo Go. For simulators/emulators, start Expo first then press `i` (iOS) or `a` (Android).
 
 ## Development Build Fallback
 
@@ -57,6 +86,32 @@ npx expo start --dev-client
 ```
 
 Open the installed **Jibo Revival** development app — not Expo Go.
+
+## Production Build (no dev server)
+
+Standalone builds that do not need Metro. Set `EXPO_PUBLIC_OPENJIBO_SERVER_URL` (locally in `.env`, or in EAS for cloud builds) **before** compiling.
+
+### iOS
+
+```sh
+# Local release install on a connected iPhone
+npx expo run:ios --device --configuration Release
+
+# EAS → TestFlight / App Store
+eas build --platform ios --profile production
+```
+
+### Android
+
+```sh
+# Local release install on a connected device or emulator
+npx expo run:android --variant release
+
+# EAS → download .apk/.aab (internal) or Play Store
+eas build --platform android --profile production
+```
+
+On a physical Android device, enable **Developer options → USB debugging**, connect via USB, and accept the debugging prompt. EAS internal builds give you a download link for sideloading the `.apk` without Play Store.
 
 ## Scripts
 

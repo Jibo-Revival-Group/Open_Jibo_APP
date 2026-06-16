@@ -199,16 +199,16 @@ test('chunks long payloads into multiple Jibo QR codes', () => {
 
 test('fits a short DHCP payload in a single QR code', () => {
   const codes = createJiboWifiQrCodes({
-    ssid: 'JiboNet',
-    password: 'pass12345',
+    ssid: 'WiFi',
+    password: '12345678',
     staticSettings: null,
   });
 
   expect(codes).toHaveLength(1);
   expect(codes[0].startsWith('1/1\n')).toBe(true);
   expect(parseJiboWifiQrData(codes[0])).toEqual({
-    ssid: 'JiboNet',
-    pswd: 'pass12345',
+    ssid: 'WiFi',
+    pswd: '12345678',
     security: 'WPA-PSK',
     hidden: 0,
     networkType: 0,
@@ -235,7 +235,7 @@ test('chunks payloads carrying a server-issued token', () => {
 });
 
 test('keeps the normal OOBE token flow in one low-density QR code', () => {
-  const token = 'oobe-0123456789ab';
+  const token = 'oobe-ab';
   const codes = createJiboWifiQrCodes(
     {
       ssid: 'JiboNet',

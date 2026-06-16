@@ -11,8 +11,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.jiborevival.app",
-      "appleTeamId": "4MMQRDLDK9"
+      "bundleIdentifier": "com.jiborevival.app"
     },
     "android": {
       "package": "com.jiborevival.app",

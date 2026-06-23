@@ -36,13 +36,16 @@ jest.mock('@react-navigation/native', () => {
   return {
     NavigationContainer: ({children}: {children?: React.ReactNode}) =>
       React.createElement(React.Fragment, null, children),
+    useNavigation: () => ({navigate: jest.fn(), goBack: jest.fn()}),
+    useRoute: () => ({params: {}}),
+    useFocusEffect: () => {},
   };
 });
 
-jest.mock('@react-navigation/bottom-tabs', () => {
+jest.mock('@react-navigation/native-stack', () => {
   const React = jest.requireActual('react') as typeof import('react');
   return {
-    createBottomTabNavigator: () => ({
+    createNativeStackNavigator: () => ({
       Navigator: ({children}: {children?: React.ReactNode}) =>
         React.createElement(React.Fragment, null, children),
       Screen: ({component}: {component: React.ComponentType}) =>

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Camera, Image as ImageIcon, Lock} from 'lucide-react-native';
+import {BackButton} from '../../components/BackButton';
 import {useApp} from '../../context/AppContext';
 import {MediaItem, getLoops, listMedia} from '../../api/jiboApi';
 import {colors} from '../../theme';
@@ -63,7 +64,10 @@ export function ScreenMedia() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Photos</Text>
+        <View style={styles.headerLeft}>
+          <BackButton />
+          <Text style={styles.headerTitle}>Photos</Text>
+        </View>
         {items.length > 0 && (
           <Text style={styles.headerCount}>{items.length} photo{items.length !== 1 ? 's' : ''}</Text>
         )}
@@ -140,12 +144,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomColor: colors.line,
     borderBottomWidth: StyleSheet.hairlineWidth,
     backgroundColor: colors.surface,
   },
+  headerLeft: {flexDirection: 'row', alignItems: 'center', gap: 8},
   headerTitle: {fontSize: 20, fontWeight: '700', color: colors.ink},
   headerCount: {fontSize: 13, color: colors.ink4},
   errorBanner: {

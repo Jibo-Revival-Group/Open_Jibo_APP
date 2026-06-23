@@ -12,7 +12,9 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {Bot, Check, Plus, UsersRound, X} from 'lucide-react-native';
+import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
+import {Bot, Check, ChevronLeft, Plus, UsersRound, X} from 'lucide-react-native';
+import {MainStackParamList} from '../../MainApp';
 import {useApp} from '../../context/AppContext';
 import {
   LoopMember,
@@ -50,7 +52,10 @@ function memberDisplayName(m: LoopMember): string {
 // ── component ─────────────────────────────────────────────────────────────────
 
 export function ScreenLoop() {
-  const {account, serverUrl, onAddJibo} = useApp();
+  const {account, serverUrl} = useApp();
+  const navigation = useNavigation();
+  const route = useRoute<RouteProp<MainStackParamList, 'Loop'>>();
+  const filterLoopId = route.params?.loopId;
   const [loops, setLoops] = useState<LoopRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -80,7 +85,10 @@ export function ScreenLoop() {
     load();
   }, [load]);
 
-  const primaryLoop = loops[0] ?? null;
+  const visibleLoops = filterLoopId
+    ? loops.filter(l => l.id === filterLoopId)
+    : loops;
+  const primaryLoop = visibleLoops[0] ?? null;
 
   const handleRemoveMember = (loopId: string, m: LoopMember) => {
     const name = memberDisplayName(m);
@@ -116,6 +124,14 @@ export function ScreenLoop() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
+        <Pressable
+          accessibilityLabel="Back"
+          accessibilityRole="button"
+          onPress={() => navigation.goBack()}
+          hitSlop={8}
+          style={styles.backBtn}>
+          <ChevronLeft color={colors.ink2} size={24} strokeWidth={2.4} />
+        </Pressable>
         <Text style={styles.headerTitle}>Loop</Text>
         <View style={styles.headerActions}>
           {primaryLoop && (
@@ -129,15 +145,6 @@ export function ScreenLoop() {
               <Text style={styles.headerBtnText}>Invite</Text>
             </Pressable>
           )}
-          <Pressable
-            accessibilityLabel="Add Jibo"
-            accessibilityRole="button"
-            onPress={onAddJibo}
-            style={styles.addJiboBtn}
-            hitSlop={8}>
-            <Bot color={colors.ink2} size={19} strokeWidth={2.3} />
-            <Plus color={colors.ink2} size={11} strokeWidth={3} style={styles.addJiboPlus} />
-          </Pressable>
         </View>
       </View>
 
@@ -158,11 +165,11 @@ export function ScreenLoop() {
           </View>
         )}
 
-        {loops.length === 0 && !error && (
+        {visibleLoops.length === 0 && !error && (
           <EmptyState onInvite={() => setInviteVisible(true)} />
         )}
 
-        {loops.map(loop => (
+        {visibleLoops.map(loop => (
           <LoopSection
             key={loop.id}
             loop={loop}
@@ -486,19 +493,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {fontSize: 20, fontWeight: '700', color: colors.ink},
   headerActions: {flexDirection: 'row', alignItems: 'center', gap: 8},
-  addJiboBtn: {
+  backBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.surface2,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-  },
-  addJiboPlus: {
-    position: 'absolute',
-    right: 6,
-    top: 7,
   },
   headerBtn: {
     alignItems: 'center',

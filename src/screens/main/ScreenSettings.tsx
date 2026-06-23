@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {BackButton} from '../../components/BackButton';
 import {useApp} from '../../context/AppContext';
 import {changePassword, updateAccount} from '../../api/jiboApi';
 import {colors, radius} from '../../theme';
@@ -89,6 +90,7 @@ export function ScreenSettings() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
+        <BackButton />
         <Text style={styles.headerTitle}>Settings</Text>
       </View>
 
@@ -210,7 +212,10 @@ function Field({
 const styles = StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.bg},
   header: {
-    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomColor: colors.line,
     borderBottomWidth: StyleSheet.hairlineWidth,

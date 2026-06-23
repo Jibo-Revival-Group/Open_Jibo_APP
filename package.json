@@ -22,6 +22,7 @@
     "expo": "^56.0.11",
     "expo-brightness": "~56.0.5",
     "expo-dev-client": "~56.0.20",
+    "expo-haptics": "~56.0.3",
     "expo-keep-awake": "~56.0.3",
     "expo-secure-store": "~56.0.4",
     "expo-status-bar": "~56.0.4",

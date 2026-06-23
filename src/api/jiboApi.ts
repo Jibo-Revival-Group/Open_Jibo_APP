@@ -186,6 +186,20 @@ export async function getLoops(serverUrl: string): Promise<LoopRecord[]> {
   return unwrapArray(data, 'loops');
 }
 
+export async function updateLoop(
+  serverUrl: string,
+  loopId: string,
+  params: {name?: string},
+): Promise<LoopRecord> {
+  const data = await callApi<LoopRecord | {loop?: LoopRecord}>(
+    serverUrl,
+    'Loop_20160324',
+    'Update',
+    {id: loopId, ...params},
+  );
+  return unwrapRecord<LoopRecord>(data, 'loop');
+}
+
 export async function getLoopMembers(
   serverUrl: string,
   loopId: string,

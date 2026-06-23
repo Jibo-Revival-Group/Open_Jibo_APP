@@ -1,6 +1,7 @@
 import React from 'react';
 import {Pressable, StyleSheet, Text} from 'react-native';
-import {colors} from '../theme';
+import {Palette} from '../theme';
+import {useThemedStyles} from '../ThemeContext';
 
 interface GhostButtonProps {
   children: React.ReactNode;
@@ -8,6 +9,7 @@ interface GhostButtonProps {
 }
 
 export function GhostButton({children, onPress}: GhostButtonProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -18,17 +20,18 @@ export function GhostButton({children, onPress}: GhostButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  btn: {
-    alignItems: 'center',
-    paddingVertical: 10,
-  },
-  btnPressed: {
-    opacity: 0.6,
-  },
-  label: {
-    color: colors.ink3,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    btn: {
+      alignItems: 'center',
+      paddingVertical: 10,
+    },
+    btnPressed: {
+      opacity: 0.6,
+    },
+    label: {
+      color: colors.ink3,
+      fontSize: 13,
+      fontWeight: '600',
+    },
+  });

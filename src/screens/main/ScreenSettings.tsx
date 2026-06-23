@@ -13,9 +13,12 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {BackButton} from '../../components/BackButton';
 import {useApp} from '../../context/AppContext';
 import {changePassword, updateAccount} from '../../api/jiboApi';
-import {colors, radius} from '../../theme';
+import {Palette, radius} from '../../theme';
+import {useTheme, useThemedStyles} from '../../ThemeContext';
 
 export function ScreenSettings() {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const {account, serverUrl, onSignOut} = useApp();
   const [firstName, setFirstName] = useState(account.firstName);
   const [lastName, setLastName] = useState(account.lastName);
@@ -170,6 +173,7 @@ export function ScreenSettings() {
 // ── sub-components ─────────────────────────────────────────────────────────────
 
 function Section({label, children}: {label: string; children: React.ReactNode}) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.section}>
       {label ? <Text style={styles.sectionLabel}>{label}</Text> : null}
@@ -191,6 +195,8 @@ function Field({
   secureTextEntry?: boolean;
   autoCapitalize?: 'none' | 'words';
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.fieldWrap}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -209,7 +215,7 @@ function Field({
 
 // ── styles ─────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.bg},
   header: {
     flexDirection: 'row',
@@ -289,8 +295,8 @@ const styles = StyleSheet.create({
   },
 
   msg: {borderRadius: 8, padding: 10},
-  msgOk: {backgroundColor: '#E8F9F0'},
-  msgErr: {backgroundColor: '#FFF0F0'},
+  msgOk: {backgroundColor: colors.successWash},
+  msgErr: {backgroundColor: colors.dangerWash},
   msgText: {fontSize: 13, color: colors.ink},
 
   btn: {

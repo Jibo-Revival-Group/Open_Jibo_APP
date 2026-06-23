@@ -1,7 +1,8 @@
 import React from 'react';
 import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {ChevronLeft} from 'lucide-react-native';
-import {colors} from '../theme';
+import {Palette} from '../theme';
+import {useTheme, useThemedStyles} from '../ThemeContext';
 
 const logo = require('../assets/media/jibo_logo.png');
 
@@ -11,6 +12,8 @@ interface HeaderProps {
 }
 
 export function Header({onBack, onSkip}: HeaderProps) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.row}>
       <View style={styles.slot}>
@@ -39,38 +42,39 @@ export function Header({onBack, onSkip}: HeaderProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    height: 44,
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-  },
-  slot: {
-    width: 44,
-  },
-  slotRight: {
-    alignItems: 'flex-end',
-  },
-  logo: {
-    height: 22,
-    width: 56,
-  },
-  backBtn: {
-    alignItems: 'center',
-    backgroundColor: colors.surface2,
-    borderRadius: 12,
-    height: 38,
-    justifyContent: 'center',
-    width: 38,
-  },
-  backBtnPressed: {
-    opacity: 0.6,
-  },
-  skip: {
-    color: colors.ink3,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    row: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      height: 44,
+      justifyContent: 'space-between',
+      paddingHorizontal: 18,
+    },
+    slot: {
+      width: 44,
+    },
+    slotRight: {
+      alignItems: 'flex-end',
+    },
+    logo: {
+      height: 22,
+      width: 56,
+    },
+    backBtn: {
+      alignItems: 'center',
+      backgroundColor: colors.surface2,
+      borderRadius: 12,
+      height: 38,
+      justifyContent: 'center',
+      width: 38,
+    },
+    backBtnPressed: {
+      opacity: 0.6,
+    },
+    skip: {
+      color: colors.ink3,
+      fontSize: 13,
+      fontWeight: '600',
+    },
+  });

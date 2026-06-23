@@ -4,7 +4,6 @@ import {
   Animated,
   Dimensions,
   Image,
-  ImageSourcePropType,
   Linking,
   Modal,
   NativeScrollEvent,
@@ -40,25 +39,11 @@ import {
   saveCustomization,
 } from '../../storage/robotCustomization';
 import {MainStackParamList} from '../../MainApp';
-import {colors, radius} from '../../theme';
+import {AVATARS, avatarIndexFor, robotLabel} from '../../robotDisplay';
+import {Palette, radius} from '../../theme';
+import {useTheme, useThemedStyles} from '../../ThemeContext';
 
 const DISCORD_URL = 'https://discord.gg/jibo';
-
-// 12 avatar options shipped in assets/media/avatar_big_01..12.png
-const AVATARS: ImageSourcePropType[] = [
-  require('../../assets/media/avatar_big_01.png'),
-  require('../../assets/media/avatar_big_02.png'),
-  require('../../assets/media/avatar_big_03.png'),
-  require('../../assets/media/avatar_big_04.png'),
-  require('../../assets/media/avatar_big_05.png'),
-  require('../../assets/media/avatar_big_06.png'),
-  require('../../assets/media/avatar_big_07.png'),
-  require('../../assets/media/avatar_big_08.png'),
-  require('../../assets/media/avatar_big_09.png'),
-  require('../../assets/media/avatar_big_10.png'),
-  require('../../assets/media/avatar_big_11.png'),
-  require('../../assets/media/avatar_big_12.png'),
-];
 
 // ── carousel geometry ─────────────────────────────────────────────────────────
 const SCREEN_W = Dimensions.get('window').width;
@@ -68,35 +53,11 @@ const CENTER_AVATAR = 116;
 const SIDE_SCALE = 0.6;
 const SIDE_OPACITY = 0.4;
 
-function defaultAvatarIndex(loop: LoopRecord, fallback: number): number {
-  const key = loop.robot ?? loop.id ?? String(fallback);
-  let h = 0;
-  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return h % AVATARS.length;
-}
-
-function avatarIndexFor(
-  loop: LoopRecord,
-  index: number,
-  custom: RobotCustomizationMap,
-): number {
-  const saved = custom[loop.id]?.avatarIndex;
-  return saved != null ? saved : defaultAvatarIndex(loop, index);
-}
-
-function robotLabel(loop: LoopRecord, custom: RobotCustomizationMap): string {
-  return (
-    custom[loop.id]?.name?.trim() ||
-    loop.name ||
-    loop.robotFriendlyId ||
-    loop.robot ||
-    'Jibo'
-  );
-}
-
 type Nav = NativeStackNavigationProp<MainStackParamList, 'Home'>;
 
 export function ScreenHome() {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const {account, serverUrl, onAddJibo} = useApp();
   const navigation = useNavigation<Nav>();
   const [loops, setLoops] = useState<LoopRecord[]>([]);
@@ -292,6 +253,8 @@ function RobotCarousel({
   onEdit: (loop: LoopRecord) => void;
   onAdd: () => void;
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const scrollRef = useRef<ScrollView>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
   const lastIndex = useRef<number>(-1);
@@ -442,6 +405,7 @@ function NavTile({
   onPress?: () => void;
   disabled?: boolean;
 }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -471,6 +435,8 @@ function EditRobotModal({
   onClose: () => void;
   onSave: (loopId: string, name: string, avatarIndex: number) => Promise<void>;
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [name, setName] = useState(initialName);
   const [avatar, setAvatar] = useState(initialAvatar);
   const [saving, setSaving] = useState(false);
@@ -557,7 +523,7 @@ function EditRobotModal({
 
 const TILE_GAP = 12;
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.bg},
   center: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg},
   content: {paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40},
@@ -566,7 +532,7 @@ const styles = StyleSheet.create({
   subGreeting: {fontSize: 14, color: colors.ink3, marginTop: 2, marginBottom: 20},
 
   errorBanner: {
-    backgroundColor: '#FFF0F0',
+    backgroundColor: colors.dangerWash,
     borderColor: colors.danger,
     borderWidth: 1,
     borderRadius: 10,

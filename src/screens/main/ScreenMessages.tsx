@@ -3,9 +3,12 @@ import {StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {MessageSquareText} from 'lucide-react-native';
 import {BackButton} from '../../components/BackButton';
-import {colors} from '../../theme';
+import {Palette} from '../../theme';
+import {useTheme, useThemedStyles} from '../../ThemeContext';
 
 export function ScreenMessages() {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
@@ -26,7 +29,7 @@ export function ScreenMessages() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.bg},
   header: {
     flexDirection: 'row',

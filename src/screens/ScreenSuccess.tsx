@@ -4,7 +4,8 @@ import {GhostButton} from '../components/GhostButton';
 import {Header} from '../components/Header';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {Body, Eyebrow, Title} from '../components/Typography';
-import {colors} from '../theme';
+import {Palette} from '../theme';
+import {useTheme, useThemedStyles} from '../ThemeContext';
 import {Check} from 'lucide-react-native';
 
 const successJibo = require('../assets/media/jibo_all_set_up.png');
@@ -16,6 +17,8 @@ interface ScreenSuccessProps {
 }
 
 export function ScreenSuccess({onRestart, onOpenApp, ssid}: ScreenSuccessProps) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const ring = useRef(new Animated.Value(0)).current;
   const checkScale = useRef(new Animated.Value(0)).current;
 
@@ -94,7 +97,7 @@ export function ScreenSuccess({onRestart, onOpenApp, ssid}: ScreenSuccessProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   screen: {
     backgroundColor: colors.bg,
     flex: 1,

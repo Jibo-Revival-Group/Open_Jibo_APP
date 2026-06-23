@@ -15,7 +15,8 @@ import {Header} from '../components/Header';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {ProgressBar} from '../components/ProgressBar';
 import {Body, Eyebrow, Title} from '../components/Typography';
-import {colors, spacing} from '../theme';
+import {Palette, spacing} from '../theme';
+import {useTheme, useThemedStyles} from '../ThemeContext';
 
 interface ScreenWifiProps {
   canContinue: boolean;
@@ -70,6 +71,8 @@ export function ScreenWifi({
   total,
   useStaticIp,
 }: ScreenWifiProps) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
   return (
@@ -224,6 +227,8 @@ function Field({
   value: string;
   error?: string;
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const focused = focusedField === focusKey;
   return (
     <View style={styles.fieldWrap}>
@@ -257,7 +262,7 @@ function Field({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   kav: {
     flex: 1,
   },

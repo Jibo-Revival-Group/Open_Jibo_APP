@@ -3,7 +3,8 @@ import {Image, StyleSheet, Text, View} from 'react-native';
 import {Header} from '../components/Header';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {Body, Eyebrow, Title} from '../components/Typography';
-import {colors} from '../theme';
+import {Palette} from '../theme';
+import {useThemedStyles} from '../ThemeContext';
 
 const welcomeJibo = require('../assets/media/welcome_jibo.png');
 
@@ -12,6 +13,7 @@ interface ScreenWelcomeProps {
 }
 
 export function ScreenWelcome({onNext}: ScreenWelcomeProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.screen}>
       <Header />
@@ -45,7 +47,7 @@ export function ScreenWelcome({onNext}: ScreenWelcomeProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   screen: {
     backgroundColor: colors.bg,
     flex: 1,

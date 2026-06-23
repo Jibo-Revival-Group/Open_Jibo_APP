@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {Animated, Easing, StyleSheet, Text, View} from 'react-native';
-import {colors} from '../theme';
+import {Palette} from '../theme';
+import {useThemedStyles} from '../ThemeContext';
 
 interface ProgressBarProps {
   step: number;
@@ -8,6 +9,7 @@ interface ProgressBarProps {
 }
 
 export function ProgressBar({step, total}: ProgressBarProps) {
+  const styles = useThemedStyles(makeStyles);
   const pct = useRef(new Animated.Value(step / total)).current;
 
   useEffect(() => {
@@ -35,38 +37,39 @@ export function ProgressBar({step, total}: ProgressBarProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 22,
-    paddingTop: 14,
-  },
-  label: {
-    color: colors.ink4,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  track: {
-    backgroundColor: colors.surface2,
-    borderRadius: 99,
-    flex: 1,
-    height: 3,
-    overflow: 'hidden',
-  },
-  fill: {
-    backgroundColor: colors.jiboCyan,
-    borderRadius: 99,
-    height: '100%',
-  },
-  total: {
-    color: colors.ink3,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    row: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 10,
+      paddingHorizontal: 22,
+      paddingTop: 14,
+    },
+    label: {
+      color: colors.ink4,
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 0.8,
+      textTransform: 'uppercase',
+    },
+    track: {
+      backgroundColor: colors.surface2,
+      borderRadius: 99,
+      flex: 1,
+      height: 3,
+      overflow: 'hidden',
+    },
+    fill: {
+      backgroundColor: colors.jiboCyan,
+      borderRadius: 99,
+      height: '100%',
+    },
+    total: {
+      color: colors.ink3,
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 0.8,
+      textTransform: 'uppercase',
+    },
+  });

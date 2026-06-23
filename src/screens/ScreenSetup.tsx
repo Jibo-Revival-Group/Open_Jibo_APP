@@ -3,7 +3,8 @@ import {Animated, Easing, Image, Pressable, StyleSheet, Text, View} from 'react-
 import {Bot, Link, RefreshCw, Wifi, Check} from 'lucide-react-native';
 import {Header} from '../components/Header';
 import {PrimaryButton} from '../components/PrimaryButton';
-import {colors} from '../theme';
+import {Palette} from '../theme';
+import {useTheme, useThemedStyles} from '../ThemeContext';
 import {getOobeStatus} from '../api/jiboApi';
 
 const imgJibo = require('../assets/media/jibo_all_set_up.png');
@@ -28,6 +29,7 @@ const STEPS: Step[] = [
 type SetupPhase = 'linking_account' | 'rebooting' | 'completed';
 
 export function ScreenSetup({onOpenApp, ssid, serverUrl, oobeToken}: ScreenSetupProps) {
+  const styles = useThemedStyles(makeStyles);
   const halo = useRef(new Animated.Value(0)).current;
   const spin = useRef(new Animated.Value(0)).current;
 
@@ -152,6 +154,8 @@ function TimelineRow({
   spinDeg: Animated.AnimatedInterpolation<string>;
   state: 'completed' | 'active' | 'pending';
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const isSpinning = state === 'active' && step.spinning;
   return (
     <View style={styles.timelineRow}>
@@ -191,6 +195,7 @@ function TimelineRow({
 }
 
 function TimelineIcon({icon, state}: {icon: StepIconName; state: 'completed' | 'active' | 'pending'}) {
+  const {colors} = useTheme();
   if (state === 'completed') {
     return <Check color={colors.jiboCyanDeep} size={20} strokeWidth={3.2} />;
   }
@@ -202,7 +207,7 @@ function TimelineIcon({icon, state}: {icon: StepIconName; state: 'completed' | '
   return <Bot {...props} />;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   screen: {backgroundColor: colors.bg, flex: 1},
 
   heroArea: {

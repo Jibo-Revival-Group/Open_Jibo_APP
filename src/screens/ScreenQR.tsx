@@ -17,7 +17,8 @@ import {ChevronLeft, ChevronRight} from 'lucide-react-native';
 
 import {Header} from '../components/Header';
 import {PrimaryButton} from '../components/PrimaryButton';
-import {colors, radius} from '../theme';
+import {Palette, radius} from '../theme';
+import {useTheme, useThemedStyles} from '../ThemeContext';
 
 interface ScreenQRProps {
   onBack: () => void;
@@ -34,6 +35,8 @@ export function ScreenQR({
   ssid,
   serverUrl,
 }: ScreenQRProps) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const {width} = useWindowDimensions();
   const pulse = useRef(new Animated.Value(0.5)).current;
   const [qrIndex, setQrIndex] = useState(0);
@@ -171,6 +174,7 @@ export function ScreenQR({
 }
 
 function CornerBrackets({color}: {color: string}) {
+  const styles = useThemedStyles(makeStyles);
   const corners = [
     {key: 'tl', style: styles.cornerTopLeft, hStyle: styles.cornerHTop, vStyle: styles.cornerVLeft},
     {key: 'tr', style: styles.cornerTopRight, hStyle: styles.cornerHTop, vStyle: styles.cornerVRight},
@@ -192,7 +196,7 @@ function CornerBrackets({color}: {color: string}) {
 
 // ── styles ────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   screen: {backgroundColor: colors.black, flex: 1},
   content: {paddingBottom: 18, paddingHorizontal: 14, paddingTop: 18},
   eyebrow: {

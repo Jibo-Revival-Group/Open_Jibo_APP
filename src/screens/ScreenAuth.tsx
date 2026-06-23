@@ -15,7 +15,8 @@ import {PrimaryButton} from '../components/PrimaryButton';
 import {ProgressBar} from '../components/ProgressBar';
 import {Body, Eyebrow, Title} from '../components/Typography';
 import {AccountInfo, createAccount, loginAccount} from '../api/jiboApi';
-import {colors, radius, spacing} from '../theme';
+import {Palette, radius, spacing} from '../theme';
+import {useTheme, useThemedStyles} from '../ThemeContext';
 
 interface ScreenAuthProps {
   onBack: () => void;
@@ -28,6 +29,8 @@ interface ScreenAuthProps {
 type Mode = 'signup' | 'login';
 
 export function ScreenAuth({onBack, onNext, serverUrl, step, total}: ScreenAuthProps) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [mode, setMode] = useState<Mode>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -269,6 +272,8 @@ function Field({
   keyboardType?: 'default' | 'email-address' | 'url';
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const focused = focusedField === focusKey;
   return (
     <View style={styles.fieldWrap}>
@@ -303,7 +308,7 @@ function Field({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   kav: {flex: 1},
   screen: {backgroundColor: colors.bg, flex: 1},
   content: {
@@ -389,7 +394,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   errorBox: {
-    backgroundColor: '#FFF0F0',
+    backgroundColor: colors.dangerWash,
     borderColor: colors.danger,
     borderRadius: 10,
     borderWidth: 1,

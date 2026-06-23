@@ -1,9 +1,15 @@
 import React from 'react';
-import {NavigationContainer} from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+  Theme,
+} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {AccountInfo} from './api/jiboApi';
 import {AppContext} from './context/AppContext';
+import {useTheme} from './ThemeContext';
 import {ScreenHome} from './screens/main/ScreenHome';
 import {ScreenLoop} from './screens/main/ScreenLoop';
 import {ScreenMedia} from './screens/main/ScreenMedia';
@@ -28,10 +34,22 @@ type Props = {
 };
 
 export function MainApp({account, serverUrl, onSignOut, onAddJibo}: Props) {
+  const {colors, scheme} = useTheme();
+  const navTheme: Theme = {
+    ...(scheme === 'dark' ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(scheme === 'dark' ? DarkTheme : DefaultTheme).colors,
+      background: colors.bg,
+      card: colors.surface,
+      text: colors.ink,
+      border: colors.line,
+      primary: colors.jiboCyanDeep,
+    },
+  };
   return (
     <AppContext.Provider value={{account, serverUrl, onSignOut, onAddJibo}}>
       <SafeAreaProvider>
-        <NavigationContainer>
+        <NavigationContainer theme={navTheme}>
           <Stack.Navigator
             screenOptions={{
               headerShown: false,

@@ -2,10 +2,13 @@ import React from 'react';
 import {Pressable, StyleSheet} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {ChevronLeft} from 'lucide-react-native';
-import {colors} from '../theme';
+import {Palette} from '../theme';
+import {useTheme, useThemedStyles} from '../ThemeContext';
 
 export function BackButton() {
   const navigation = useNavigation();
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityLabel="Back"
@@ -18,7 +21,7 @@ export function BackButton() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (_colors: Palette) => StyleSheet.create({
   btn: {
     width: 36,
     height: 36,

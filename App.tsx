@@ -15,7 +15,8 @@ import {MainApp} from './src/MainApp';
 import {STATIC_ACCESS_TOKEN, createJiboWifiQrCodes} from './src/wifiQr';
 import {AccountInfo, prepareRobot} from './src/api/jiboApi';
 import {saveSession, loadSession, clearSession} from './src/storage/session';
-import {colors} from './src/theme';
+import {Palette} from './src/theme';
+import {ThemeProvider, useTheme, useThemedStyles} from './src/ThemeContext';
 import {HeroKind} from './src/components/HeroCard';
 import {OPENJIBO_SERVER_URL} from './src/config';
 
@@ -58,16 +59,25 @@ const ADD_JIBO_TOTAL_STEPS = TIP_STEPS + 2; // tips + wifi + qr
 
 export default function App() {
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureHandlerRootView style={appStyles.root}>
       <SafeAreaProvider>
-        <StatusBar style="dark" />
-        <JiboRoot />
+        <ThemeProvider>
+          <ThemedStatusBar />
+          <JiboRoot />
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
 
+function ThemedStatusBar() {
+  const {scheme} = useTheme();
+  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
+}
+
 function JiboRoot() {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [account, setAccount] = useState<AccountInfo | null>(null);
   const [serverUrl, setServerUrl] = useState(OPENJIBO_SERVER_URL);
   const [showMainApp, setShowMainApp] = useState(false);
@@ -168,6 +178,7 @@ function JiboFlow({
   initialStep,
   isAddingJibo,
 }: FlowProps) {
+  const styles = useThemedStyles(makeStyles);
   const [step, setStep] = useState(initialStep);
   const [dir, setDir] = useState<1 | -1>(1);
 
@@ -342,10 +353,14 @@ function JiboFlow({
   );
 }
 
-const styles = StyleSheet.create({
+const appStyles = StyleSheet.create({
   root: {flex: 1},
-  splash: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg},
-  safeArea: {backgroundColor: colors.bg, flex: 1},
-  safeAreaDark: {backgroundColor: colors.black},
-  step: {flex: 1},
 });
+
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    splash: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg},
+    safeArea: {backgroundColor: colors.bg, flex: 1},
+    safeAreaDark: {backgroundColor: colors.black},
+    step: {flex: 1},
+  });

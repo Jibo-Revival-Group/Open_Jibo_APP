@@ -5,7 +5,8 @@ import {HeroCard, HeroKind} from '../components/HeroCard';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {ProgressBar} from '../components/ProgressBar';
 import {Body, Eyebrow, Title} from '../components/Typography';
-import {colors} from '../theme';
+import {Palette} from '../theme';
+import {useThemedStyles} from '../ThemeContext';
 
 export type TipData = {
   idx: number;
@@ -26,6 +27,7 @@ interface ScreenTipProps {
 }
 
 export function ScreenTip({data, step, total, onNext, onBack, onSkip}: ScreenTipProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.screen}>
       <Header onBack={onBack} onSkip={onSkip} />
@@ -50,7 +52,7 @@ export function ScreenTip({data, step, total, onNext, onBack, onSkip}: ScreenTip
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   screen: {
     backgroundColor: colors.bg,
     flex: 1,

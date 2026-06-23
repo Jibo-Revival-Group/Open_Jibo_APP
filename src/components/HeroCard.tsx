@@ -1,6 +1,7 @@
 import React from 'react';
 import {Image, ImageSourcePropType, StyleSheet, View} from 'react-native';
-import {colors, radius} from '../theme';
+import {Palette, radius} from '../theme';
+import {useTheme, useThemedStyles} from '../ThemeContext';
 
 function heroImageKey(source: ImageSourcePropType): string {
   const resolved = Image.resolveAssetSource(source);
@@ -21,6 +22,8 @@ interface HeroCardProps {
 }
 
 export function HeroCard({source, kind = 'wash'}: HeroCardProps) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const bg = {
     wash: colors.jiboCyanWash,
     plain: colors.surface2,
@@ -52,35 +55,36 @@ export function HeroCard({source, kind = 'wash'}: HeroCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    alignItems: 'center',
-    aspectRatio: 1.15,
-    borderRadius: radius.card,
-    justifyContent: 'center',
-    overflow: 'hidden',
-    width: '100%',
-  },
-  halo: {
-    backgroundColor: colors.jiboCyanSoft,
-    borderRadius: 999,
-    bottom: '-10%',
-    left: '10%',
-    opacity: 0.6,
-    position: 'absolute',
-    right: '10%',
-    top: '10%',
-  },
-  illust: {
-    height: '78%',
-    width: '78%',
-  },
-  photo: {
-    height: '100%',
-    width: '100%',
-  },
-  photoContain: {
-    height: '88%',
-    width: '88%',
-  },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    card: {
+      alignItems: 'center',
+      aspectRatio: 1.15,
+      borderRadius: radius.card,
+      justifyContent: 'center',
+      overflow: 'hidden',
+      width: '100%',
+    },
+    halo: {
+      backgroundColor: colors.jiboCyanSoft,
+      borderRadius: 999,
+      bottom: '-10%',
+      left: '10%',
+      opacity: 0.6,
+      position: 'absolute',
+      right: '10%',
+      top: '10%',
+    },
+    illust: {
+      height: '78%',
+      width: '78%',
+    },
+    photo: {
+      height: '100%',
+      width: '100%',
+    },
+    photoContain: {
+      height: '88%',
+      width: '88%',
+    },
+  });

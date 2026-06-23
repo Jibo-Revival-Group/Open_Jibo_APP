@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Modal,
   Pressable,
   RefreshControl,
@@ -12,8 +13,13 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
-import {Bot, Check, ChevronLeft, Plus, UsersRound, X} from 'lucide-react-native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+  RouteProp,
+} from '@react-navigation/native';
+import {Check, ChevronLeft, Plus, UsersRound, X} from 'lucide-react-native';
 import {MainStackParamList} from '../../MainApp';
 import {useApp} from '../../context/AppContext';
 import {
@@ -23,7 +29,13 @@ import {
   inviteMember,
   removeMember,
 } from '../../api/jiboApi';
-import {colors, radius} from '../../theme';
+import {avatarFor, robotLabel} from '../../robotDisplay';
+import {
+  RobotCustomizationMap,
+  loadCustomizations,
+} from '../../storage/robotCustomization';
+import {Palette, radius} from '../../theme';
+import {useTheme, useThemedStyles} from '../../ThemeContext';
 
 // ── avatar helpers ────────────────────────────────────────────────────────────
 
@@ -52,11 +64,14 @@ function memberDisplayName(m: LoopMember): string {
 // ── component ─────────────────────────────────────────────────────────────────
 
 export function ScreenLoop() {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const {account, serverUrl} = useApp();
   const navigation = useNavigation();
   const route = useRoute<RouteProp<MainStackParamList, 'Loop'>>();
   const filterLoopId = route.params?.loopId;
   const [loops, setLoops] = useState<LoopRecord[]>([]);
+  const [custom, setCustom] = useState<RobotCustomizationMap>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,8 +84,12 @@ export function ScreenLoop() {
         if (isRefresh) setRefreshing(true);
         else setLoading(true);
         setError(null);
-        const data = await getLoops(serverUrl);
+        const [data, saved] = await Promise.all([
+          getLoops(serverUrl),
+          loadCustomizations(),
+        ]);
         setLoops(data);
+        setCustom(saved);
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Could not load loop data.');
       } finally {
@@ -84,6 +103,13 @@ export function ScreenLoop() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Pick up name/avatar edits made on the Home screen.
+  useFocusEffect(
+    useCallback(() => {
+      loadCustomizations().then(setCustom);
+    }, []),
+  );
 
   const visibleLoops = filterLoopId
     ? loops.filter(l => l.id === filterLoopId)
@@ -173,6 +199,8 @@ export function ScreenLoop() {
           <LoopSection
             key={loop.id}
             loop={loop}
+            index={loops.indexOf(loop)}
+            custom={custom}
             currentAccountId={account.id}
             onRemoveMember={m => handleRemoveMember(loop.id, m)}
             onInvite={() => {
@@ -201,18 +229,24 @@ export function ScreenLoop() {
 
 function LoopSection({
   loop,
+  index,
+  custom,
   currentAccountId,
   onRemoveMember,
   onInvite,
 }: {
   loop: LoopRecord;
+  index: number;
+  custom: RobotCustomizationMap;
   currentAccountId: string;
   onRemoveMember: (m: LoopMember) => void;
   onInvite: () => void;
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.section}>
-      <RobotCard loop={loop} />
+      <RobotCard loop={loop} index={index} custom={custom} />
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Family Members</Text>
@@ -242,19 +276,29 @@ function LoopSection({
   );
 }
 
-function RobotCard({loop}: {loop: LoopRecord}) {
-  const robotName = loop.robotFriendlyId ?? loop.robot ?? 'Jibo';
+function RobotCard({
+  loop,
+  index,
+  custom,
+}: {
+  loop: LoopRecord;
+  index: number;
+  custom: RobotCustomizationMap;
+}) {
+  const styles = useThemedStyles(makeStyles);
+  const title = robotLabel(loop, custom);
+  const robotId = loop.robotFriendlyId ?? loop.robot ?? null;
   return (
       <View style={styles.robotCard}>
         <View style={styles.robotLeft}>
-          <View style={styles.robotAvatar}>
-            <Bot color={colors.jiboCyanDeep} size={27} strokeWidth={2.2} />
-          </View>
+          <Image source={avatarFor(loop, index, custom)} style={styles.robotAvatar} />
         <View>
-          <Text style={styles.robotName}>{loop.name ?? 'My Loop'}</Text>
+          <Text style={styles.robotName}>{title}</Text>
           <View style={styles.robotStatusRow}>
             <View style={styles.statusDot} />
-            <Text style={styles.robotSub}>{robotName}</Text>
+            <Text style={styles.robotSub}>
+              {robotId && robotId !== title ? robotId : 'Active'}
+            </Text>
           </View>
         </View>
       </View>
@@ -274,6 +318,8 @@ function MemberCard({
   isMe: boolean;
   onRemove: () => void;
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const name = memberDisplayName(member);
   const bg = avatarColor(name);
   const ini = initials(member.account.firstName, member.account.lastName);
@@ -308,6 +354,8 @@ function MemberCard({
 }
 
 function EnrollBadge({label, active}: {label: string; active: boolean}) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={[styles.badge, active ? styles.badgeActive : styles.badgeInactive]}>
       <Text style={[styles.badgeText, active ? styles.badgeTextActive : styles.badgeTextInactive]}>
@@ -319,6 +367,8 @@ function EnrollBadge({label, active}: {label: string; active: boolean}) {
 }
 
 function EmptyState({onInvite}: {onInvite: () => void}) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.emptyState}>
       <View style={styles.emptyIcon}>
@@ -350,6 +400,8 @@ function InviteModal({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -459,6 +511,8 @@ function ModalField({
   keyboardType?: 'default' | 'email-address';
   autoCapitalize?: 'none' | 'words';
 }) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.modalFieldWrap}>
       <Text style={styles.modalFieldLabel}>{label}</Text>
@@ -478,7 +532,7 @@ function ModalField({
 
 // ── styles ────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.bg},
   center: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg},
   header: {
@@ -523,7 +577,7 @@ const styles = StyleSheet.create({
   sectionActionBtn: {alignItems: 'center', flexDirection: 'row', gap: 3},
   sectionAction: {fontSize: 14, fontWeight: '700', color: colors.jiboCyanDeep},
   errorBanner: {
-    backgroundColor: '#FFF0F0',
+    backgroundColor: colors.dangerWash,
     borderColor: colors.danger,
     borderWidth: 1,
     borderRadius: 10,
@@ -553,20 +607,19 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     backgroundColor: colors.jiboCyanWash,
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
   },
   robotName: {fontSize: 16, fontWeight: '700', color: colors.ink},
   robotStatusRow: {flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2},
-  statusDot: {width: 8, height: 8, borderRadius: 4, backgroundColor: '#27AE60'},
+  statusDot: {width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success},
   robotSub: {fontSize: 12, color: colors.ink3},
   robotBadge: {
-    backgroundColor: '#E8F9F0',
+    backgroundColor: colors.successWash,
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  robotBadgeText: {fontSize: 12, fontWeight: '600', color: '#27AE60'},
+  robotBadgeText: {fontSize: 12, fontWeight: '600', color: colors.success},
 
   // member card
   memberCard: {
@@ -597,10 +650,10 @@ const styles = StyleSheet.create({
   memberRole: {fontSize: 12, color: colors.ink4, marginTop: 1},
   memberBadges: {flexDirection: 'row', gap: 6, marginTop: 6},
   badge: {alignItems: 'center', borderRadius: 8, flexDirection: 'row', gap: 3, paddingHorizontal: 8, paddingVertical: 3},
-  badgeActive: {backgroundColor: '#E8F9F0'},
+  badgeActive: {backgroundColor: colors.successWash},
   badgeInactive: {backgroundColor: colors.surface2},
   badgeText: {fontSize: 11, fontWeight: '600'},
-  badgeTextActive: {color: '#27AE60'},
+  badgeTextActive: {color: colors.success},
   badgeTextInactive: {color: colors.ink4},
   memberRemoveBtn: {padding: 8},
 

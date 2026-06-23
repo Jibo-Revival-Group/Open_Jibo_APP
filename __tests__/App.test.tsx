@@ -39,6 +39,8 @@ jest.mock('@react-navigation/native', () => {
     useNavigation: () => ({navigate: jest.fn(), goBack: jest.fn()}),
     useRoute: () => ({params: {}}),
     useFocusEffect: () => {},
+    DefaultTheme: {dark: false, colors: {}},
+    DarkTheme: {dark: true, colors: {}},
   };
 });
 

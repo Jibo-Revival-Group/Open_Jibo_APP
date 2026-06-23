@@ -15,7 +15,8 @@ import {Camera, Image as ImageIcon, Lock} from 'lucide-react-native';
 import {BackButton} from '../../components/BackButton';
 import {useApp} from '../../context/AppContext';
 import {MediaItem, getLoops, listMedia} from '../../api/jiboApi';
-import {colors} from '../../theme';
+import {Palette} from '../../theme';
+import {useTheme, useThemedStyles} from '../../ThemeContext';
 
 const COLS = 3;
 const GAP = 2;
@@ -23,6 +24,8 @@ const {width} = Dimensions.get('window');
 const CELL = (width - GAP * (COLS + 1)) / COLS;
 
 export function ScreenMedia() {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const {serverUrl} = useApp();
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -111,6 +114,8 @@ export function ScreenMedia() {
 }
 
 function MediaCell({item}: {item: MediaItem}) {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [imgError, setImgError] = useState(false);
 
   if (item.isEncrypted || imgError || !item.url) {
@@ -137,7 +142,7 @@ function MediaCell({item}: {item: MediaItem}) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette) => StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.bg},
   center: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg},
   header: {
@@ -154,7 +159,7 @@ const styles = StyleSheet.create({
   headerTitle: {fontSize: 20, fontWeight: '700', color: colors.ink},
   headerCount: {fontSize: 13, color: colors.ink4},
   errorBanner: {
-    backgroundColor: '#FFF0F0',
+    backgroundColor: colors.dangerWash,
     borderColor: colors.danger,
     borderWidth: 1,
     borderRadius: 10,

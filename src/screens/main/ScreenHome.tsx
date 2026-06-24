@@ -43,7 +43,7 @@ import {AVATARS, avatarIndexFor, robotLabel} from '../../robotDisplay';
 import {Palette, radius} from '../../theme';
 import {useTheme, useThemedStyles} from '../../ThemeContext';
 
-const DISCORD_URL = 'https://discord.gg/jibo';
+const DISCORD_URL = 'https://discord.gg/eK7JZ85FVm';
 
 // ── carousel geometry ─────────────────────────────────────────────────────────
 const SCREEN_W = Dimensions.get('window').width;
